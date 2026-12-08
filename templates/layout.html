@@ -4,10 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Overcast - Weather Lookup{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
-    <main>
+    <main class="container">
         {% block content %}{% endblock %}
     </main>
+    <footer class="container">
+        <p>Weather data by Open-Meteo.com (CC BY 4.0); place search data from GeoNames.</p>
+    </footer>
 </body>
 </html>

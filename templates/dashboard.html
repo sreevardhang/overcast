@@ -19,31 +19,43 @@
     <h2 id="current-conditions">Current conditions</h2>
     <p>{{ current_description }}</p>
     <p>{{ current_date }} at {{ current_time }}</p>
-    <dl>
-        <dt>Temperature</dt>
-        <dd>{{ show(current.temperature_2m, current_units.temperature_2m) }}</dd>
-        <dt>Feels like</dt>
-        <dd>{{ show(current.apparent_temperature, current_units.apparent_temperature) }}</dd>
-        <dt>Humidity</dt>
-        <dd>{{ show(current.relative_humidity_2m, current_units.relative_humidity_2m) }}</dd>
-        <dt>Wind</dt>
-        <dd>{{ show(current.wind_speed_10m, current_units.wind_speed_10m) }}</dd>
+    <dl class="conditions-grid">
+        <div>
+            <dt>Temperature</dt>
+            <dd>{{ show(current.temperature_2m, current_units.temperature_2m) }}</dd>
+        </div>
+        <div>
+            <dt>Feels like</dt>
+            <dd>{{ show(current.apparent_temperature, current_units.apparent_temperature) }}</dd>
+        </div>
+        <div>
+            <dt>Humidity</dt>
+            <dd>{{ show(current.relative_humidity_2m, current_units.relative_humidity_2m) }}</dd>
+        </div>
+        <div>
+            <dt>Wind</dt>
+            <dd>{{ show(current.wind_speed_10m, current_units.wind_speed_10m) }}</dd>
+        </div>
     </dl>
 </section>
 
 <section aria-labelledby="hourly-chart-title">
     <h2 id="hourly-chart-title">Today and tomorrow: hourly temperature</h2>
-    <canvas id="hourly-chart" role="img" aria-label="Hourly temperature for the next 48 hours"></canvas>
+    <div class="chart-container">
+        <canvas id="hourly-chart" role="img" aria-label="Hourly temperature for the next 48 hours"></canvas>
+    </div>
 </section>
 
 <section aria-labelledby="daily-chart-title">
     <h2 id="daily-chart-title">7-day high and low temperatures</h2>
-    <canvas id="daily-chart" role="img" aria-label="Daily high and low temperatures for the next 7 days"></canvas>
+    <div class="chart-container">
+        <canvas id="daily-chart" role="img" aria-label="Daily high and low temperatures for the next 7 days"></canvas>
+    </div>
 </section>
 
 <section aria-labelledby="daily-forecast">
     <h2 id="daily-forecast">7-day forecast</h2>
-    <div style="overflow-x: auto;">
+    <div class="table-wrap">
     <table>
         <thead>
             <tr>
