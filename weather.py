@@ -1,6 +1,8 @@
 # weather.py
 # AI assistance: project structure and guidance from Claude (Anthropic).
 # Core logic written by me.
+from datetime import datetime
+
 import requests
 
 GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
@@ -59,6 +61,7 @@ def get_forecast(lat, lon):
         "longitude": lon,
         "current": "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m",
         "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,uv_index_max,sunrise,sunset",
+        "forecast_days": 7,
         "timezone": "auto",  # required when you ask for daily variables
     }
     response = requests.get(FORECAST_URL,
@@ -72,88 +75,41 @@ def get_forecast(lat, lon):
 def get_weather_code(code):
     return WEATHER_CODE.get(code, "Unknown")
 
-def describe_weather(forecast):
-    current_forecast = forecast["current"]
-    current_units = forecast["current_units"]
-    code = current_forecast["weather_code"]
-    print("Current Conditions")
-    print(f"Date: {current_forecast['time']}")
-    print(f"{WEATHER_CODE.get(get_weather_code(code), 'Unknown')}")
-    print(f"Temperature: {current_forecast['temperature_2m']} {current_units['temperature_2m']}")
-    print(f"Feels Like: {current_forecast['apparent_temperature']} {current_units['apparent_temperature']}")
-    print(f"Relative Humidity: {current_forecast['relative_humidity_2m']} {current_units['relative_humidity_2m']}")
-    print(f"Wind: {current_forecast['wind_speed_10m']} {current_units['wind_speed_10m']}")
 
-    print("\nDaily Forecast")
-    print("-" * 40)
-    daily_cast = forecast["daily"]
-    daily_units = forecast["daily_units"]
-    for day, high, low, rain in zip(daily_cast["time"], daily_cast["temperature_2m_max"], daily_cast["temperature_2m_min"], daily_cast["precipitation_sum"]):
-        print(f"Date: {day}")
-        print(f"High: {high} {daily_units['temperature_2m_max']}")
-        print(f"Low: {low} {daily_units['temperature_2m_min']}")
-        print(f"Rain: {rain} {daily_units['precipitation_sum']}")
-        print("-" * 40)
-    
-# def main():
-#     place_name = ""
-#     while not place_name:
-#         place_name = input("Enter location name: ").strip()
+def format_time(iso_string):
+    """Return a local time string or N/A when the value is missing."""
+    return datetime.fromisoformat(iso_string).strftime("%H:%M") if iso_string else "N/A"
 
-#     try:
-#         matches = search_locations(place_name)
-#     except requests.RequestException:
-#         print("Could not reach weather service. Check your connection and try again.")
-#         return
 
-#     if not matches:
-#         print("Place not found! Try a different name")
-#         return
-    
-#     print("Location Matches: ")
-#     for index, place in enumerate(matches, start=1):
-#         parts = (place.get("name"), place.get("admin1"), place.get("country")) 
-#         print(f"{index}. {', '.join(p for p in parts if p)}")
+def format_date(iso_string):
+    """Return a formatted date or N/A when the value is missing."""
+    return datetime.fromisoformat(iso_string).strftime("%a, %d %b") if iso_string else "N/A"
 
-#     try:
-#         choice = int(input("Select location (enter index number): "))
-#     except ValueError:
-#         print("Invalid choice. Please enter a number.")
-#         return
-    
-#     if not 1 <= choice <= len(matches):
-#         print(f"Please choose a number between 1 and {len(matches)}.")
-#         return
 
-#     chosen = matches[choice - 1]
-
-#     try:
-#         forecast = get_forecast(chosen["latitude"], chosen["longitude"])
-#     except requests.RequestException:
-#         print("Could not fetch forecast. Please try again.")
-#         return
-
-#     current_forecast = forecast["current"]
-#     current_units = forecast["current_units"]
-#     current_weather_code = str(current_forecast["weather_code"])
-#     print("Current Conditions")
-#     print(f"Date: {current_forecast['time']}")
-#     print(f"{WEATHER_CODE.get(current_weather_code, "Unknown")}")
-#     print(f"Temperature: {current_forecast['temperature_2m']} {current_units['temperature_2m']}")
-#     print(f"Feels Like: {current_forecast['apparent_temperature']} {current_units['apparent_temperature']}")
-#     print(f"Relative Humidity: {current_forecast['relative_humidity_2m']} {current_units['relative_humidity_2m']}")
-#     print(f"Wind: {current_forecast['wind_speed_10m']} {current_units['wind_speed_10m']}")
-
-#     print("Daily Forecast")
-#     print("--------------------------------------")
-#     daily_cast = forecast["daily"]
-#     daily_units = forecast["daily_units"]
-#     for day, high, low, rain in zip(daily_cast["time"], daily_cast["temperature_2m_max"], daily_cast["temperature_2m_min"], daily_cast["precipitation_sum"]):
-#         print(f"Date: {day}")
-#         print(f"High: {high} {daily_units['temperature_2m_max']}")
-#         print(f"Low: {low} {daily_units['temperature_2m_min']}")
-#         print(f"Rain: {rain} {daily_units['precipitation_sum']}")
-#         print("---------------------------------")
-
-# if __name__ == "__main__":
-#     main()
+def build_daily(forecast):
+    """Return one dictionary per forecast day."""
+    daily = forecast["daily"]
+    return [
+        {
+            "date": format_date(date),
+            "description": get_weather_code(code),
+            "high": high,
+            "low": low,
+            "rain": rain,
+            "wind": wind,
+            "uv": uv,
+            "sunrise": format_time(sunrise),
+            "sunset": format_time(sunset),
+        }
+        for date, code, high, low, rain, wind, uv, sunrise, sunset in zip(
+            daily["time"],
+            daily["weather_code"],
+            daily["temperature_2m_max"],
+            daily["temperature_2m_min"],
+            daily["precipitation_sum"],
+            daily["wind_speed_10m_max"],
+            daily["uv_index_max"],
+            daily["sunrise"],
+            daily["sunset"],
+        )
+    ]

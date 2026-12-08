@@ -7,7 +7,7 @@
 <ul>
     {% for place in matches %}
     <li>
-        <a href="/forecast?lat={{ place.latitude|urlencode }}&amp;lon={{ place.longitude|urlencode }}&amp;name={{ place.name|urlencode }}">
+        <a href="{{ url_for('forecast', lat=place.latitude, lon=place.longitude, name=place.name) }}">
             {{ place.name }}{% if place.get('admin1') %}, {{ place.admin1 }}{% endif %}{% if place.get('country') %}, {{ place.country }}{% endif %}
         </a>
     </li>

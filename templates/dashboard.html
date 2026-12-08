@@ -1,0 +1,60 @@
+<!-- AI assistance: project structure and guidance from Claude (Anthropic). -->
+{% extends "layout.html" %}
+
+{% block title %}{{ place_name }} forecast | Overcast{% endblock %}
+
+{% block content %}
+<h1>Weather in {{ place_name }}</h1>
+
+<section aria-labelledby="current-conditions">
+    <h2 id="current-conditions">Current conditions</h2>
+    <p>{{ current_description }}</p>
+    <p>Date: {{ current.time }}</p>
+    <dl>
+        <dt>Temperature</dt>
+        <dd>{{ current.temperature_2m }} {{ current_units.temperature_2m }}</dd>
+        <dt>Feels like</dt>
+        <dd>{{ current.apparent_temperature }} {{ current_units.apparent_temperature }}</dd>
+        <dt>Humidity</dt>
+        <dd>{{ current.relative_humidity_2m }} {{ current_units.relative_humidity_2m }}</dd>
+        <dt>Wind</dt>
+        <dd>{{ current.wind_speed_10m if current.wind_speed_10m is not none else "N/A" }} {{ current_units.wind_speed_10m }}</dd>
+    </dl>
+</section>
+
+<section aria-labelledby="daily-forecast">
+    <h2 id="daily-forecast">7-day forecast</h2>
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Conditions</th>
+                <th scope="col">High</th>
+                <th scope="col">Low</th>
+                <th scope="col">Precipitation</th>
+                <th scope="col">Wind</th>
+                <th scope="col">UV index</th>
+                <th scope="col">Sunrise</th>
+                <th scope="col">Sunset</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for day in daily %}
+            <tr>
+                <th scope="row">{{ day.date }}</th>
+                <td>{{ day.description }}</td>
+                <td>{{ day.high }} {{ daily_units.temperature_2m_max }}</td>
+                <td>{{ day.low }} {{ daily_units.temperature_2m_min }}</td>
+                <td>{{ day.rain if day.rain is not none else "N/A" }} {{ daily_units.precipitation_sum }}</td>
+                <td>{{ day.wind if day.wind is not none else "N/A" }} {{ daily_units.wind_speed_10m_max }}</td>
+                <td>{{ day.uv if day.uv is not none else "N/A" }} {{ daily_units.uv_index_max }}</td>
+                <td>{{ day.sunrise if day.sunrise is not none else "N/A" }}</td>
+                <td>{{ day.sunset if day.sunset is not none else "N/A" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<a href="{{ url_for('index') }}">Search for another location</a>
+{% endblock %}
