@@ -1,3 +1,4 @@
+{# AI assistance: structure and review; implementation by project author. #}
 {% extends "layout.html" %}
 
 {% block title %}Location matches | Overcast{% endblock %}
@@ -6,13 +7,13 @@
 <h1>Location matches for {{ query }}</h1>
 <ul>
     {% for place in matches %}
-    {% set place_label = [place.name, place.get('admin1'), place.get('country')] | select | join(', ') %}
+    {% set place_label = [place.name, place.get('admin1'), place.get('admin2'), place.get('country')] | select | join(', ') %}
     <li>
-        <a href="{{ url_for('forecast', lat=place.latitude, lon=place.longitude, name=place_label) }}">
+        <a href="{{ url_for('forecast', lat=place.latitude, lon=place.longitude, name=place_label, units=units) }}">
             {{ place_label }}
         </a>
     </li>
     {% endfor %}
 </ul>
-<a href="{{ url_for('index') }}">Search for another location</a>
+<a href="{{ url_for('index', units=units) }}">Search for another location</a>
 {% endblock %}

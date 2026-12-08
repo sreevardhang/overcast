@@ -42,7 +42,7 @@
 <section aria-labelledby="hourly-chart-title">
     <h2 id="hourly-chart-title">Today and tomorrow: hourly temperature</h2>
     <div class="chart-container">
-        <canvas id="hourly-chart" role="img" aria-label="Hourly temperature for the next 48 hours"></canvas>
+        <canvas id="hourly-chart" role="img" aria-label="Hourly temperature for today and tomorrow"></canvas>
     </div>
 </section>
 
@@ -89,8 +89,14 @@
     </div>
 </section>
 
-<a href="{{ url_for('index') }}">Search for another location</a>
+<a href="{{ url_for('index', units=units) }}">Search for another location</a>
+{% endblock %}
+
+{% block scripts %}
 <script id="chart-data" type="application/json">{{ chart_data | tojson }}</script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+<script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"
+    integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE"
+    crossorigin="anonymous"></script>
 <script src="{{ url_for('static', filename='charts.js') }}"></script>
 {% endblock %}

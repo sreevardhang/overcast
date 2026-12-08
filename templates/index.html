@@ -1,3 +1,4 @@
+{# AI assistance: structure and review; implementation by project author. #}
 {% extends "layout.html" %}
 
 {% block title %}Search | Overcast{% endblock %}
@@ -5,6 +6,7 @@
 {% block content %}
 <h1>Weather Lookup</h1>
 <form action="{{ url_for('search_loc') }}" method="get">
+    <input type="hidden" name="units" value="{{ units }}">
     <label for="location">Search for a location</label>
     <input id="location" name="q" type="search" value="{{ query or '' }}" placeholder="Enter a location" required autofocus>
     <button type="submit">Search</button>
