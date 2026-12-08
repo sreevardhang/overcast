@@ -9,6 +9,11 @@
 
 {% block content %}
 <h1>Weather in {{ place_name }}</h1>
+<p>
+    <a href="{{ url_for('forecast', lat=lat, lon=lon, name=place_name, units=other_units) }}">
+        Switch to &deg;{{ "F" if other_units == "imperial" else "C" }}
+    </a>
+</p>
 
 <section aria-labelledby="current-conditions">
     <h2 id="current-conditions">Current conditions</h2>
@@ -24,6 +29,16 @@
         <dt>Wind</dt>
         <dd>{{ show(current.wind_speed_10m, current_units.wind_speed_10m) }}</dd>
     </dl>
+</section>
+
+<section aria-labelledby="hourly-chart-title">
+    <h2 id="hourly-chart-title">Today and tomorrow: hourly temperature</h2>
+    <canvas id="hourly-chart" role="img" aria-label="Hourly temperature for the next 48 hours"></canvas>
+</section>
+
+<section aria-labelledby="daily-chart-title">
+    <h2 id="daily-chart-title">7-day high and low temperatures</h2>
+    <canvas id="daily-chart" role="img" aria-label="Daily high and low temperatures for the next 7 days"></canvas>
 </section>
 
 <section aria-labelledby="daily-forecast">
@@ -63,4 +78,7 @@
 </section>
 
 <a href="{{ url_for('index') }}">Search for another location</a>
+<script id="chart-data" type="application/json">{{ chart_data | tojson }}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='charts.js') }}"></script>
 {% endblock %}

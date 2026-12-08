@@ -6,6 +6,7 @@ from flask import Flask, render_template, request
 
 from weather import (
     build_daily,
+    build_hourly,
     format_date,
     format_time,
     get_forecast,
@@ -62,20 +63,37 @@ def forecast():
         return show_error("Please choose a valid location to view its forecast.")
 
     place_name = request.args.get("name", "").strip() or "Selected location"
+    units = request.args.get("units", "metric")
+    if units not in {"metric", "imperial"}:
+        units = "metric"
 
     try:
-        weather = get_forecast(latitude, longitude)
+        weather = get_forecast(latitude, longitude, units=units)
     except requests.RequestException:
         return show_error("Could not reach the weather service. Please try again.")
 
+    daily = build_daily(weather)
     return render_template(
         "dashboard.html",
         place_name=place_name,
+        lat=latitude,
+        lon=longitude,
+        units=units,
+        other_units="imperial" if units == "metric" else "metric",
         current=weather["current"],
         current_date=format_date(weather["current"]["time"]),
         current_time=format_time(weather["current"]["time"]),
         current_description=get_weather_code(weather["current"]["weather_code"]),
         current_units=weather["current_units"],
         daily_units=weather["daily_units"],
-        daily=build_daily(weather),
+        daily=daily,
+        chart_data={
+            "hourly": build_hourly(weather),
+            "daily": {
+                "labels": [day["date"] for day in daily],
+                "highs": [day["high"] for day in daily],
+                "lows": [day["low"] for day in daily],
+            },
+            "units": weather["hourly_units"],
+        },
     )

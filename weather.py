@@ -54,16 +54,23 @@ def search_locations(name, count=5):
     return data.get("results", [])
 
 
-def get_forecast(lat, lon):
+def get_forecast(lat, lon, units="metric"):
     """Return current and daily weather for coordinates."""
     params = {
         "latitude": lat,
         "longitude": lon,
         "current": "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m",
+        "hourly": "temperature_2m,precipitation_probability",
         "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,uv_index_max,sunrise,sunset",
         "forecast_days": 7,
         "timezone": "auto",  # required when you ask for daily variables
     }
+    if units == "imperial":
+        params.update(
+            temperature_unit="fahrenheit",
+            wind_speed_unit="mph",
+            precipitation_unit="inch",
+        )
     response = requests.get(FORECAST_URL,
                             params=params,
                             timeout=10)
@@ -113,3 +120,16 @@ def build_daily(forecast):
             daily["sunset"],
         )
     ]
+
+
+def build_hourly(forecast, hours=48):
+    """Return labels, temperatures, and rain probabilities for the first hours."""
+    hourly = forecast["hourly"]
+    times = hourly["time"][:hours]
+    return {
+        "labels": [
+            datetime.fromisoformat(time).strftime("%a %H:%M") for time in times
+        ],
+        "temps": hourly["temperature_2m"][:hours],
+        "rain": hourly["precipitation_probability"][:hours],
+    }
