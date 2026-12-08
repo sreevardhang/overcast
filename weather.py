@@ -70,7 +70,7 @@ def get_forecast(lat, lon):
     return response.json()
 
 def get_weather_code(code):
-    return WEATHER_CODE.get(code. "Unknown")
+    return WEATHER_CODE.get(code, "Unknown")
 
 def describe_weather(forecast):
     current_forecast = forecast["current"]
@@ -78,7 +78,7 @@ def describe_weather(forecast):
     code = current_forecast["weather_code"]
     print("Current Conditions")
     print(f"Date: {current_forecast['time']}")
-    print(f"{WEATHER_CODE.get(get_weather_code(code), "Unknown")}")
+    print(f"{WEATHER_CODE.get(get_weather_code(code), 'Unknown')}")
     print(f"Temperature: {current_forecast['temperature_2m']} {current_units['temperature_2m']}")
     print(f"Feels Like: {current_forecast['apparent_temperature']} {current_units['apparent_temperature']}")
     print(f"Relative Humidity: {current_forecast['relative_humidity_2m']} {current_units['relative_humidity_2m']}")

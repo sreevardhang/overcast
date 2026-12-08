@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+
+{% block title %}Location matches | Overcast{% endblock %}
+
+{% block content %}
+<h1>Location matches for {{ query }}</h1>
+<ul>
+    {% for place in matches %}
+    <li>
+        <a href="/forecast?lat={{ place.latitude|urlencode }}&amp;lon={{ place.longitude|urlencode }}&amp;name={{ place.name|urlencode }}">
+            {{ place.name }}{% if place.get('admin1') %}, {{ place.admin1 }}{% endif %}{% if place.get('country') %}, {{ place.country }}{% endif %}
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+<a href="{{ url_for('index') }}">Search for another location</a>
+{% endblock %}
