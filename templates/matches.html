@@ -6,9 +6,10 @@
 <h1>Location matches for {{ query }}</h1>
 <ul>
     {% for place in matches %}
+    {% set place_label = [place.name, place.get('admin1'), place.get('country')] | select | join(', ') %}
     <li>
-        <a href="{{ url_for('forecast', lat=place.latitude, lon=place.longitude, name=place.name) }}">
-            {{ place.name }}{% if place.get('admin1') %}, {{ place.admin1 }}{% endif %}{% if place.get('country') %}, {{ place.country }}{% endif %}
+        <a href="{{ url_for('forecast', lat=place.latitude, lon=place.longitude, name=place_label) }}">
+            {{ place_label }}
         </a>
     </li>
     {% endfor %}

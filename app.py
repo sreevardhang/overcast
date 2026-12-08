@@ -4,7 +4,14 @@ import math
 import requests
 from flask import Flask, render_template, request
 
-from weather import build_daily, get_forecast, get_weather_code, search_locations
+from weather import (
+    build_daily,
+    format_date,
+    format_time,
+    get_forecast,
+    get_weather_code,
+    search_locations,
+)
 
 app = Flask(__name__)
 
@@ -65,6 +72,8 @@ def forecast():
         "dashboard.html",
         place_name=place_name,
         current=weather["current"],
+        current_date=format_date(weather["current"]["time"]),
+        current_time=format_time(weather["current"]["time"]),
         current_description=get_weather_code(weather["current"]["weather_code"]),
         current_units=weather["current_units"],
         daily_units=weather["daily_units"],
